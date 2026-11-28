@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>fm-portal</title>
+    <link rel="stylesheet" href="/static/styles/variable.css">
+    <link rel="stylesheet" href="/static/index/css/index.css">
+    <link rel='stylesheet' href='/static/styles/inputs/static/inputs.css'>
+    <link rel='stylesheet' href='/static/styles/modals/static/css/modals.css'>
+    <link rel="stylesheet" href="/static/styles/header/static/css/header.css">
+    <link rel="stylesheet" href="/static/styles/footer/static/footer.css">
+  </head>
+  <body>
+      {% include "header/header.html" %}
+
+    {% if family_data %}
+      <div class='box-fam'>
+          <div class='text-box-fam'>
+              <h1 class='name-family'>Семья {{ family_data.name }}</h1>
+              {% if user_data %}
+              {% if creator_name %}
+              <p class='count-family'>Создатель: {{ creator_name.name }}</p>
+              {% endif %}
+              {% endif %}
+              <p class='count-family'>Код приглашения: {{ family_data.invite_code }}</p>
+          </div>
+          <div class='btns-box-fam'>
+          <a href='/detail/family' class='btn-box-fam'>Участники семьи</a>
+         <a href='/family/budget' class='btn-box-fam'>Бюджет семьи</a>
+       </div>
+      </div>
+    {% else %}
+      <div class='box-fam'>
+        <h1 class='name-empty'>
+          Семьи пока что нет, создай ее по кнопке ниже
+        </h1>
+        <p class='count-empty'>
+          Не давай деньги детям просто так, дай им задачу. Начни учить детей финансовой грамотности с малого
+        </p>
+        <button class='btn-empty' id='create'>
+          Создать семью
+        </button>
+      </div>
+    {% endif %}
+
+    {% if tasks %}
+      <h1 class='name-section'>
+        Задачи заданные вами
+      </h1>
+      
+      <div class='cards'>
+        {% for task in tasks %}
+          <div class='card'>
+              <div class='texts-card'>
+                  <h1 class='card-name'>{{ task.title }}</h1>
+                  <p class='task-reward'>{{ task.reward }} ₽</p>
+              </div>
+              <button class='btn-card open-modal-btn' data-target="modal-{{ task.id }}">
+                  Редактирование
+              </button>
+          </div>
+        {% endfor %}
+      </div>
+
+      {% for task in tasks %}
+        <div class='modal-overlay' id="modal-{{ task.id }}">
+            <div class='modal'>
+                <div class="modal-header">
+                    <h1 class='name-modal'>{{ task.title }}</h1>
+                    <button class="modal-close">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+                <p class='desc-modal'>{{ task.description }}</p>
+                <div class='btns-card'>
+                    <button class='btn-card btn-update-task' data-id="{{ task.id }}">Изменить содержимое</button>
+                    <button class='btn-delete-task' data-id="{{ task.id }}">Удалить задание</button>
+                </div>
+            </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <h1 class='name-empty-section'>
+        Здесь будут задания
+      </h1>
+      <p class='count-empty'>
+        Ваши задания <br>будут отображаться именно здесь.
+      </p>
+    {% endif %}
+
+    <div class='modal-overlay' id="update-modal">
+        <div class='modal'>
+            <div class="modal-header">
+                <h1 class='name-modal' style='text-align: center;'>Редактирование</h1>
+                <button class="modal-close">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            {% include 'inputs/inputs.html' %}
+            <div class='btns-card'>
+                <button class='btn-card' id='confirm-update-btn'>Подтвердить изменения</button>
+            </div>
+        </div>
+    </div>
+
+    <div class='modal-overlay' id="deleteModal">
+        <div class='modal'>
+            <div class="modal-header">
+                <h1 class='name-modal'>Удаление задачи</h1>
+                <button class="modal-close">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="delete-content">
+                <div class="delete-icon-wrapper">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        <line x1="10" y1="11" x2="10" y2="17"></line>
+                        <line x1="14" y1="11" x2="14" y2="17"></line>
+                    </svg>
+                </div>
+                <p class="delete-text">Вы уверены, что хотите удалить это задание? Это действие нельзя будет отменить.</p>
+            </div>
+
+            <div class='btns-card'>
+                <button class='btn-delete-modal' id='confirm-delete-btn'>Да, удалить</button>
+                <button class='btn-card' id='cancel-delete-btn'>Отмена</button>
+            </div>
+        </div>
+    </div>
+    {% include 'footer/footer.html' %}
+    {% include 'modals/modals.html' %}
+    <script src='/static/styles/modals/static/js/modals.js'></script>
+    <script src="/static/index/js/index.js"></script>
+  </body>
+</html>

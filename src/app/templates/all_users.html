@@ -1,0 +1,38 @@
+<!doctype html>
+<html>
+    <head>
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="/static/styles/variable.css">
+        <link rel="stylesheet" href='/static/styles/footer/static/footer.css'>
+        <link rel="stylesheet" href="/static/styles/header/static/css/header.css">
+        <link rel="stylesheet" href='/static/all_users/static/css/all_users.css'>
+    </head>
+    <body>
+        {% include "header/header.html" %}
+
+<div class="users-box">
+    {% for user in data_users %}
+    <div class="user-box">
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+            <h1 class="user-name">{{ user.name }}</h1>
+            <p class="user-role">
+                {% if user.role == 'parent' %}
+                    Роль: Родитель
+                {% else %}
+                    Роль: Ребенок
+                {% endif %}
+            </p>
+            <p class="user-balance">Баланс: {{ user.balance }}</p>
+        </div>
+    </div>
+    {% else %}
+    <h1 style="font-size: 28px; color: black; text-align: center;">
+        Пользователей пока нет
+    </h1>
+    {% endfor %}
+</div>
+
+{% include 'footer/footer.html' %}
+<script src="/static/all_users/static/js/all_users.js"></script>
+    </body>
+</html>

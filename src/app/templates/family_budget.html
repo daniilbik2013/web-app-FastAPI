@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="/static/styles/variable.css">
+        <link rel="stylesheet" href="/static/family_budget/static/css/family_budget.css">
+        <link rel="stylesheet" href="/static/styles/inputs/static/inputs.css">
+        <link rel="stylesheet" href="/static/styles/header/static/css/header.css">
+        <link rel="stylesheet" href="/static/styles/footer/static/footer.css">
+        <link rel="stylesheet" href="/static/styles/modals/static/css/modals.css">
+        <title>Семейный бюджет fm portal</title>
+    </head>
+    
+    <body>
+        {% include "header/header.html" %}
+        
+        <main class="main-wrapper">
+            {% if family_data %}
+            <h1 style='margin: 8px; text-align: center; font-size: 34px; font-weight: 700;'>Бюджет вашей семьи</h1>
+            <div class="card-main">
+                <h1 class="budget">{{ family_data.budget }} ₽</h1>
+            </div>
+            <div class="buttons">
+                <button class="btn" type="button" id="topup-btn">Пополнить бюджет</button>
+                <button class="btn" type="button" id="reset-btn">Обнулить бюджет</button>
+            </div>
+            {% else %}
+            <div class="card-main">
+                <h1 class="budget">Пока что нету бюджета</h1>
+            </div>
+        </main>
+         {% endif %}
+        
+        <div class='modal-overlay' id="update-modal">
+        <div class='modal'>
+            <div class="modal-header">
+                <h1 class='name-modal' style='text-align: center;'>Пополнение бюджета</h1>
+                <button class="modal-close" id='modal-close'>
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+           <div class="input-group">
+                  <label for="title">Название задачи</label>
+                  <div class="input-wrapper">
+                      <input type="number" id="new-budget" name="budget" placeholder="Сумма пополнения">
+                  </div>
+              </div>
+            
+            <div class='btns-card'>
+                <button class='btn-card' id='confirm'>Пополнить</button>
+            </div>
+        </div>
+    </div>
+
+        {% include "footer/footer.html" %}
+        {% include "modals/modals.html" %}
+        <script src="/static/styles/modals/static/js/modals.js"></script>
+        <script src="/static/family_budget/static/js/family_budget.js"></script>
+    </body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Создание семьи - fm-portal</title>
+    <link rel="stylesheet" href="/static/styles/variable.css">
+    <link rel="stylesheet" href="/static/register_family/css/register_family.css">
+    <link rel="stylesheet" href="/static/styles/footer/static/footer.css">
+    <link rel="stylesheet" href="/static/styles/modals/static/css/modals.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-header">
+            <h1 class="auth-title">Создание семьи</h1>
+        </div>
+        <p class="auth-subtitle">Создай семью, чтобы начать использовать приложение со своими детьми</p>
+
+        <form class="auth-form" id="registerForm">
+            
+            <div class="input-group">
+                <label>Название семьи</label>
+                <div class="input-wrapper">
+                    <input type="text" id="name" placeholder="Например Ивановы">
+                </div>
+            </div>
+
+            <label class="checkbox-group">
+                <input type="checkbox" id="agree">
+                <span>Я соглашаюсь с <a href="/user-agreement">политикой конфицедиальности родителя</a></span>
+            </label>
+
+            <button type="submit" class="btn-submit" id="submitBtn" disabled>Зарегистрироваться</button>
+        </form>
+    </div>
+
+{% include 'modals/modals.html' %}
+
+{% include 'footer/footer.html' %}
+    <script src="/static/styles/modals/static/js/modals.js"></script>
+    <script src="/static/register_family/js/register_family.js"></script>
+</body>
+</html>

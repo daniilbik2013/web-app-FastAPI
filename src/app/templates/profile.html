@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="/static/styles/variable.css">
+        <link rel='stylesheet' href='/static/styles/header/static/css/header.css'>
+        <link rel='stylesheet' href='/static/styles/footer/static/footer.css'>
+        <link rel="stylesheet" href="/static/profile/css/profile.css">
+        <link rel="stylesheet" href="/static/styles/modals/static/css/modals.css">
+        <title>Профиль fm portal</title>
+    </head>
+    <body>
+    {% include 'header/header.html' %}
+    {% if user_data %}
+    <div class="cards">
+        <div class="card">
+            {% for data in user_data %}
+            
+            <h1 class="card-username">{{ data.name }}</h1>
+            <div class="setting">
+            
+            {% if data.role == 'parent' %}
+            {% if family_data %}
+                {% for fam_data in family_data %}
+                <p class="info">Родитель</p>
+                <p class="info">Бюджет семьи: {{ fam_data.budget }}</p>
+                <p class="info">Логин аккаунта: {{ data.login }}</p>
+                {% endfor %}
+            {% endif %}
+            {% endif %}
+            
+            {% if data.role == 'child' %}
+            <p class="info">Ребенок</p>
+            <p class="info">Баланс: {{ data.balance }}</p>
+            <p class="info">Логин аккаунта: {{ data.login }}</p>
+            {% endif %}
+            </div>
+            
+            <p class="card-name">Ссылки</p>
+            <div class="links">
+            <div class='link-svg'>
+                <img class='icon' src='/pictures/github.svg'>
+                <a class="link" href="https://github.com/daniilbik2013/family-portal">Github</a>
+            </div>
+            <div class='link-svg'>
+                <img class='icon' src='/pictures/telegram.png'>
+                <a class="link" href="https://t.me/duovss">Telegram</a>
+            </div>
+            <div class='link-svg'>
+                <img class='icon' src='/pictures/max.png'>
+                <a class="link" href="https://max.com" style='border: none;'>MAX<a>
+            </div>
+        </div>
+            <p class="card-name">Семья</p>
+            <div class="links">
+                <a class="link" href="/detail/family">Все участники семьи</a>
+                <a class="link" href="/family/budget" style='border: none;'>Бюджет семьи</a>
+            </div>
+            <p class="card-name">Настройки</p>
+                <div class="links">
+                    <a class="link" href="/help">Помощь</a>
+                    <a class="link" href="/user-agreement" style='border: none;'>Политика конфицедиальности</a>
+
+                </div>
+     </div>
+     <div class='buttons'>
+            <button class="btn-delete" id='delete-account' style='background: none; border: 2px solid #ff4949; color:  #ff4949;'>Удалить аккаунт </button>
+     </div>
+
+     <div class='modal-overlay' id="modal">
+        <div class='modal'>
+            <div class="modal-header">
+                <h1 class='name-modal' style='text-align: center;' id='modal-name'>Удаление аккаунта. Данное действие влечет за собой удаление всех данных включая семью, задачи, бюджет, баланс</h1>
+                <button class="modal-close" id='modal-close'>
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            
+            <div class='btns-card'>
+                <button class='btn-card' id='confirm-delete'>Подтвердить</button>
+            </div>
+        </div>
+    </div>
+    
+     {% include 'footer/footer.html' %}
+         <script src="/static/styles/modals/static/js/modals.js"></script>
+        <script src="/static/profile/js/profile.js"></script>
+    </body>
+</html>

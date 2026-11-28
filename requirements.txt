@@ -1,0 +1,9 @@
+pydantic
+fastapi
+asyncpg
+slowapi
+pwlib['argon2']
+contextlib
+dotenv
+secrets
+uvicorn

@@ -1,0 +1,34 @@
+body {
+    background: var(--bg-main);
+    padding: 0;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding-bottom: 100px;
+}
+.users-box {
+    display: flex;
+    flex-direction: column;
+}
+.user-box {
+    background: var(--bg-main);
+    padding: 12px;
+    border-bottom: 2px solid var(--btn-primary);
+}
+.user-name {
+    color: var(--text-main);
+    font-size: 23px;
+    margin: 0;
+}
+.user-role {
+    color: var(--text-muted);
+    font-size: 19px;
+    margin: 0;
+}
+.user-balance {
+    color: var(--text-muted);
+    font-size: 17px;
+    margin: 0;
+}

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru">
+    <head>
+        <meta charset='UTF-8'>
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Поиск семьи - fm-portal</title>
+            <link rel="stylesheet" href="/static/styles/variable.css">
+            <link rel="stylesheet" href="/static/register_family/css/register_family.css">
+            <link rel="stylesheet" href="/static/styles/modals/static/css/modals.css">
+            <link rel="stylesheet" href="/static/styles/header/static/css/header.css">
+            <link rel="stylesheet" href="/static/styles/footer/static/footer.css">
+            <link rel="stylesheet" href="/static/search_family/css/search_family.css">
+    </head>
+    
+    <body>
+        
+        {% include 'header/header.html' %}
+        
+        <div class="box_1">
+            <input type='text' class="input_1" id="code" placeholder="Ваш код приглашения...">
+            <button type='submit' class="btn" id="submitBtn">Поиск</button>
+        </div>
+        <div class="box_2">
+            <div class="family-box">
+                <div class="info">
+                    <h1 class="name-family"></h1>
+                    <p class="bio"></p>
+                    <p class="bio"></p>
+                </div>
+                    <button type="submit" class="send_btn" id="subm-btn">+</button>
+                </div>
+            </div>
+        
+    {% include 'footer/footer.html' %}
+    {% include 'modals/modals.html' %}
+    <script src="/static/styles/modals/static/js/modals.js"></script>
+    <script src="/static/search_family/js/search_family.js"></script>
+    </body>
+</html>

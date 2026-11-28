@@ -1,0 +1,9 @@
+:root {
+    --bg-main: #F0F2F5;
+    --bg-card: #FFF;
+    --text-main: #121212;
+    --text-muted: #757575;
+    --btn-primary: #007DFF;
+    --btn-hover: #0056b3;
+    --shadow: 0 4px 12px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.03);
+}

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang='ru'>
+    <head>
+        <meta charset='UTF-8'>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Страница ребенка fm portal</title>
+        <link rel="stylesheet" href="/static/styles/variable.css">
+        <link rel="stylesheet" href="/static/styles/header/static/css/header.css">
+        <link rel="stylesheet" href="/static/styles/footer/static/footer.css">
+        <link rel="stylesheet" href="/static/styles/inputs/static/inputs.css">
+        <link rel="stylesheet" href="/static/styles/modals/static/css/modals.css">
+        <link rel="stylesheet" href="/static/child/static/css/child.css">
+        <link rel="stylesheet" href="/static/index/css/index.css">
+    </head>
+    
+    <body>
+        {% include 'header/header.html' %}
+        
+            {% if family_data %}
+      <div class='box-fam'>
+          <div class='text-box-fam'>
+              <h1 class='name-family'>Семья {{ family_data.name }}</h1>
+              {% if user_data %}
+              {% if creator_name %}
+              <p class='count-family'>Создатель: {{ creator_name.name }}</p>
+              {% endif %}
+              {% endif %}
+          </div>
+          <div class='btns-box-fam'>
+          <a href='/detail/family' class='btn-box-fam'>Участники семьи</a>
+          <a href='/user/balance' class='btn-box-fam'>Баланс</a>
+       </div>
+      </div>
+    {% else %}
+      <div class='box-fam'>
+        <h1 class='name-empty'>
+          У вас пока нет семьи.
+        </h1>
+        <p class='count-empty'>
+          Присоединяйся к существующей семье нажав на кнопку "Найти семью" и введя код приглашеня
+        </p>
+        <a href="/search/family" class='btn-box-fam'>
+          Найти семью
+        </a>
+      </div>
+    {% endif %}
+
+    {% if tasks %}
+      <h1 class='name-section'>
+        Задачи семьи
+      </h1>
+      
+      <div class='cards'>
+        {% for task in tasks %}
+          <div class='card'>
+              <div class='texts-card'>
+                  <h1 class='card-name'>{{ task.title }}</h1>
+                  <p class='task-reward'>{{ task.reward }} ₽</p>
+              </div>
+              <button class='btn-card open-modal-btn' id="{{ task.id }}">
+                  Подробнее
+              </button>
+          </div>
+        {% endfor %}
+      </div>
+          {% else %}
+      <h1 class='name-empty-section'>
+        Здесь будут задания
+      </h1>
+      <p class='count-empty'>
+     Задания семьи <br>будут отображаться именно здесь.
+      </p>
+      {% endif %}
+      
+    
+    {% include 'modals/modals.html' %}
+    
+    {% include 'footer/footer.html' %}
+      <script src="/static/styles/modals/static/js/modals.js"></script>
+      <script src="/static/child/static/js/child.js"></script>
+    </body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang='ru'>
+    <head>
+        <meta charset='UTF-8'>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Баланс fm portal</title>
+        <link rel="stylesheet" href="/static/styles/variable.css">
+        <link rel="stylesheet" href="/static/balance/css/balance.css">
+        <link rel="stylesheet" href="/static/styles/header/static/css/header.css">
+        <link rel="stylesheet" href="/static/styles/footer/static/footer.css">
+    </head>
+    
+    <body>
+        {% include "header/header.html" %}
+        {% if user_data %}
+        <div class="card-balance">
+            <div class="info">
+                {% if user_data.balance <= 0 %}
+                <h1 class="not-money">0 ₽</h1>
+                <p class="text">У вас пока нет накоплений<br>с наград</p>
+                {% else %}
+                <h1 class="balance-info">{{ user_data.balance }} ₽</h1>
+                <p class="text">Ваши накопления с наград</p>
+            {% endif %}
+            </div>
+        </div>
+        {% endif %}
+        
+        {% include "footer/footer.html" %}
+    </body>
+</html>

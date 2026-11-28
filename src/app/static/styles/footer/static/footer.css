@@ -1,0 +1,42 @@
+footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 80px;
+    z-index: 100;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 25px 25px 0px 0px;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.06);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+}
+.footer-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: color 0.3s;
+    text-decoration: none;
+    padding: 10px;
+}
+.footer-box:hover {
+    color: var(--btn-primary);
+}
+.footer-logo {
+    margin: 0;
+    width: 24px;
+    height: 24px;
+    stroke: currentColor;
+}
+.footer-text {
+    margin: 0;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+}
