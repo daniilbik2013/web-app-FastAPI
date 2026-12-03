@@ -25,7 +25,7 @@ leave_account_btn?.addEventListener('click', async (e) => {
     e.preventDefault();
     if (!confirm('Действительно выйти из аккаунта?')) return;
     try {
-        const res = await fetch("/logout", {
+        const res = await fetch("/api/logout", {
             method: 'POST'
         });
         const result = await res.json();
