@@ -16,65 +16,6 @@ function togglePassword(inputId, btn) {
     }
 }
 
-const successModal = document.getElementById('successModal');
-const successMessage = document.getElementById('successMessage');
-const successCloseBtn = document.getElementById('successCloseBtn');
-
-window.showSuccess = function(message) {
-    if (successMessage && successModal) {
-        successMessage.textContent = message;
-        successModal.classList.add('active');
-    }
-};
-
-window.closeSuccessModal = function() {
-    if (successModal) {
-        successModal.classList.remove('active');
-        clearTimeout(successTimeout);
-    }
-};
-
-if (successCloseBtn) {
-    successCloseBtn.addEventListener('click', window.closeSuccessModal);
-}
-
-if (successModal) {
-    successModal.addEventListener('click', function(e) {
-        if (e.target === successModal) {
-            window.closeSuccessModal();
-        }
-    });
-}
-
-const errorModal = document.getElementById('errorModal');
-const errorMessage = document.getElementById('errorMessage');
-const errorCloseBtn = document.getElementById('errorCloseBtn');
-
-window.showError = function(message) {
-    if (errorMessage && errorModal) {
-        errorMessage.textContent = message;
-        errorModal.classList.add('active');
-    }
-};
-
-window.closeErrorModal = function() {
-    if (errorModal) {
-        errorModal.classList.remove('active');
-    }
-};
-
-if (errorCloseBtn) {
-    errorCloseBtn.addEventListener('click', window.closeErrorModal);
-}
-
-if (errorModal) {
-    errorModal.addEventListener('click', function(e) {
-        if (e.target === errorModal) {
-            window.closeErrorModal();
-        }
-    });
-}
-
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('registerForm');
     const agreeCheckbox = document.getElementById('agree');
