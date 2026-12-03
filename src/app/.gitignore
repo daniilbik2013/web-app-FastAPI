@@ -2,3 +2,5 @@
 *.bak
 .env
 *.pyc
+.vscode
+*.vscode
