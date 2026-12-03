@@ -5,6 +5,7 @@ from src.app.db import UserRepository, FamilyRepository
 from src.app.dependencies import validation_role, validation_authorization
 from src.app.limiter import limiter
 
+app = APIRouter()
 
 @app.post('/api/add/family')
 @limiter.limit('5/minute')
