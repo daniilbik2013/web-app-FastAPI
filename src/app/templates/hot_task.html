@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="/static/styles/variable.css">
+        <link rel="stylesheet" href="/static/styles/modals/static/css/modals.css">
+        <link rel="stylesheet" href="/static/styles/header/static/css/header.css">
+        <link rel="stylesheet" href="/static/styles/footer/static/footer.css">
+        <link rel="stylesheet" href="/static/index/css/index.css">
+        <title>Горячие задачи fm portal</title>
+    </head>
+    
+    <body>
+        {% include "header/header.html" %}
+        
+            {% if hot_tasks %}
+      <h1 class='name-section' style="text-align: center;">
+        
+      </h1>
+      
+      <div class='cards'>
+        {% for task in hot_tasks %}
+          <div class='card'>
+              <div class='texts-card'>
+                  <h1 class='card-name'>{{ task.title }}</h1>
+                  <p class='task-reward'>{{ task.reward }} ₽</p>
+              </div>
+                <button class='btn-card open-modal-btn' data-modal-id="{{ task.id }}">
+                  Подробнее
+              </button>
+          </div>
+        {% endfor %}
+      </div>
+          {% else %}
+      <h1 class='name-empty-section'>
+        Заданий пока нету
+      </h1>
+      <p class='count-empty'>
+        Задания занятые тобой<br>будут отображаться здесь
+      </p>
+      {% endif %}
+      
+          {% if hot_tasks %}
+{% for task in hot_tasks %}
+    <div class='modal-overlay' id="modal-{{ task.id }}">
+        <div class='modal'>
+    
+            <div class="modal-header">
+                <h1 class='name-modal'>{{ task.title }}</h1>
+                <button class="modal-close" type="button">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                </button>
+            </div>
+                <p class='desc-modal'>{{ task.description }}</p>
+                <div class='btns-card'>
+                    <button class="btn-delete-task" type="button" data-task-id="{{ task.id }}" data-action="new">
+                        Освободить задачу
+                  </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% endif %}
+      
+      {% include "modals/modals.html" %}
+      {% include "footer/footer.html" %}
+
+      <script src="/static/styles/modals/static/js/modals.js"></script>
+      <script src="/static/child/static/js/child.js?v=2"></script>
+    </body>
+</html>

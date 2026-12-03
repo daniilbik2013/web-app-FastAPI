@@ -7,7 +7,7 @@ submit.addEventListener('click', async(e) => {
     
     const code = document.getElementById('code').value.trim();
     
-    if (!code || code.length < 12 || invite_code.length > 20) {
+    if (!code || code.length < 12 || code.length > 20) {
         showError('Поле для ввода не должно содержать менее 12 символов, более 20 символов или быть пустым');
         return;
     }
@@ -56,7 +56,6 @@ subm_fam.addEventListener('click', async(e) => {
         if (res.ok) {
             showSuccess('Поздравляем с вступлением в семью!');
             window.location = '/app';
-            location.reload();
             return;
         } else {
             showError(`Произошла ошибка ${reslt.detail}`)

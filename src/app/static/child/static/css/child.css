@@ -58,3 +58,38 @@ body {
     flex-direction: column;
     gap: 3px;
 }
+.btn-update-status {
+    background: var(--btn-primary);
+    color: white;
+    border: none;
+    padding: 14px;
+    border-radius: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+    box-shadow: var(--shadow);
+    transition: all 0.2s;
+}
+.btn-update-status:hover {
+    background: var(--btn-hover);
+}
+.btn-update-status:active {
+    transform: scale(0.95);
+}
+.btn-card-muted {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    background: var(--text-muted);
+    font-size: 16px;
+    font-weight: 700;
+    border: none;
+    border-radius: 16px;
+    padding: 14px;
+    width: 100%;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: none;
+}

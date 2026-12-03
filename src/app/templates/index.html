@@ -38,9 +38,9 @@
         <p class='count-empty'>
           Не давай деньги детям просто так, дай им задачу. Начни учить детей финансовой грамотности с малого
         </p>
-        <button class='btn-empty' id='create'>
+        <a class='btn-empty' href="/add/family">
           Создать семью
-        </button>
+        </a>
       </div>
     {% endif %}
 
@@ -56,9 +56,19 @@
                   <h1 class='card-name'>{{ task.title }}</h1>
                   <p class='task-reward'>{{ task.reward }} ₽</p>
               </div>
+              {% if task.status == 'pending'  and task.assigned_name %}
+                <button class='btn-card task-pending' data-modal-id="{{ task.id }}">
+                  Задача в работе у ребенка
+              </button>
+              {% elif task.status == 'waiting_completed' and task.assigned_name %}
+              <button class='btn-card task-ready' data-target="modal-{{ task.id }}">
+                  Задача на проверке
+              </button>
+              {% else %}
               <button class='btn-card open-modal-btn' data-target="modal-{{ task.id }}">
                   Редактирование
               </button>
+              {% endif %}
           </div>
         {% endfor %}
       </div>
@@ -70,16 +80,26 @@
                     <h1 class='name-modal'>{{ task.title }}</h1>
                     <button class="modal-close">
                         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                     <line x1="18" y1="6" x2="6" y2="18"></line>
                             <line x1="6" y1="6" x2="18" y2="18"></line>
                         </svg>
                     </button>
                 </div>
                 <p class='desc-modal'>{{ task.description }}</p>
+                {% if task.status == 'pending' and task.assigned_name %}
+              <button class="btn-update-task" type="button" style="background: var(--text-muted);">
+                  Данную задачу взял(а) {{ task.assigned_name }}
+              </button>
+              {% elif task.status == 'waiting_completed' %}
+              <button class="btn-completed-task"  data-task-id="{{ task.id }}" data-action="completed">
+                  Подтвердить выполнение
+              </button>
+              {% else %}
                 <div class='btns-card'>
-                    <button class='btn-card btn-update-task' data-id="{{ task.id }}">Изменить содержимое</button>
+                    <button class='btn-card btn-edit-task' data-id="{{ task.id }}">Изменить содержимое</button>
                     <button class='btn-delete-task' data-id="{{ task.id }}">Удалить задание</button>
                 </div>
+            {% endif %}
             </div>
         </div>
       {% endfor %}

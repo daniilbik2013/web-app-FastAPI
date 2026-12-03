@@ -1,56 +1,39 @@
-const modal = document.getElementById('modal');
-const delete_account = document.getElementById('delete-account');
-const close_modal = document.getElementById('modal-close');
+const leave_family_btn = document.getElementById('leave-for-family');
+const leave_account_btn = document.getElementById('leave-for-account');
 
-function modal_active() {
-    if (modal) {
-        modal.classList.add('active');
-    }
-}
-
-function modal_remove() {
-    if (modal) {
-        modal.classList.remove('active');
-    }
-}
-
-const modal_name = document.getElementById('modal-name');
-
-if (delete_account) {
-    delete_account.addEventListener('click', () => {
-        modal_active();
-        modal_name.textContent = 'Удаление аккаунта. Данное действие нельзя будет отменить';
-    });
-}
-
-if (modal) {
-    modal.addEventListener('click', (e) => {
-        if (e.target === modal) {
-            modal_remove();
-        }
-    });
-}
-
-const confirmBtn = document.getElementById('confirm-delete');
-
-confirmBtn.addEventListener('click', async(e) => {
+leave_family_btn?.addEventListener('click', async (e) => {
     e.preventDefault();
+    if (!confirm('Вы действительно хотите выйти из семьи?')) return;
     try {
-        const response = await fetch('/delete/account', {method: 'delete'});
-        const result = await response.json();
-        
-        if (response.ok) {
-            showSuccess('Успешное удаление аккаунта');
-            setTimeout(() => location.reload(), 800);
-            return;
+        const res = await fetch('/leave/family', {
+            method: 'PATCH'
+        });
+        const result = await res.json();
+        if (res.ok) {
+            window.location.href = '/';
         } else {
-            showError(result.detail);
+            showError(`Ошибка ${result.detail}`);
             return;
         }
-        
-        
     } catch(error) {
-        showError('Проблемы с сервером. Попробуйте позже');
+        showError('Произошла ошибка сервера. Попробуйте позже');
         return;
+    }
+});
+
+leave_account_btn?.addEventListener('click', async (e) => {
+    e.preventDefault();
+    if (!confirm('Действительно выйти из аккаунта?')) return;
+    try {
+        const res = await fetch("/logout", {
+            method: 'POST'
+        });
+        const result = await res.json();
+        
+        if (res.ok || res.redirected) {
+            window.location.href = "/";
+        }
+    } catch(error) {
+        showError('Произошла ошибка сервера. Попробуйте позже');
     }
 });

@@ -58,12 +58,13 @@ body {
     margin-top: 15px;
 }
 
-.btn-delete-task, .btn-update-task {
+.btn-delete-task, .btn-update-task, .btn-edit-task {
     background: #ef4444;
     color: white;
     border: none;
     padding: 14px;
     border-radius: 16px;
+    border: 2px solid #ef4444;
     font-size: 16px;
     font-weight: 700;
     cursor: pointer;
@@ -72,7 +73,7 @@ body {
     transition: all 0.2s;
 }
 
-.btn-delete-task:active, .btn-update-task:hover {
+.btn-delete-task:active {
     background: #dc2626;
     transform: scale(0.97);
 }
@@ -94,6 +95,24 @@ body {
 .btn-delete-modal:active {
     background: #dc2626;
     transform: scale(0.97);
+}
+.btn-completed-task {
+    background: var(--btn-primary);
+    color: white;
+    border: none;
+    padding: 14px;
+    border-radius: 16px;
+    border: none;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+    box-shadow: var(--shadow);
+    transition: all 0.2s;
+}
+.btn-completed-task:active {
+    transform: scale(0.95);
+    background: var(--btn-hover);
 }
 
 .box-fam {
@@ -191,6 +210,9 @@ body {
     margin-top: 8px;
     transition: all 0.2s;
     text-decoration: none;
+    align-items: center;
+    display: flex;
+    justify-content: center;
     width: 100%;
     box-shadow: 0 4px 12px rgba(0, 125, 255, 0.25);
 }
@@ -298,6 +320,14 @@ body {
     background: var(--btn-hover);
     transform: scale(0.97);
 }
+.btn-card.task-pending {
+    background: #FF8C00;
+    box-shadow: 0 4px 12px rgba(255, 140, 0, 0.25);
+}
+.btn-card.task-ready {
+    background: #34C759;
+    box-shadow: 0 4px 12px rgba(0, 128, 0, 0.25);
+}
 .btn-delete {
     display: flex;
     justify-content: center;
@@ -313,9 +343,6 @@ body {
     cursor: pointer;
     transition: all 0.2s;
     box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
-}
-.btn-delete:hover {
-    background: rgba(239, 68, 68, 0.3);
 }
 .btn-delete:active {
     transform: scale(0.95);
@@ -393,40 +420,4 @@ body {
     line-height: 1.5;
     margin: 0;
     white-space: pre-wrap;
-}
-
-.input-file-wrapper {
-    position: relative;
-    width: 100%;
-}
-
-.input-file-hidden {
-    display: none;
-}
-
-.file-label {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    padding: 16px;
-    border: 2px dashed #cbd5e1;
-    border-radius: 16px;
-    color: var(--text-muted);
-    background: var(--bg-main);
-    cursor: pointer;
-    font-weight: 600;
-    font-size: 15px;
-    transition: all 0.2s;
-}
-
-.file-label:hover {
-    border-color: var(--btn-primary);
-    color: var(--btn-primary);
-    background: rgba(0, 125, 255, 0.05);
-}
-
-.file-label svg {
-    width: 20px;
-    height: 20px;
 }

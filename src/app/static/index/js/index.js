@@ -1,13 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const openBtns = document.querySelectorAll('.open-modal-btn');
+    const openBtns = document.querySelectorAll('.open-modal-btn, .task-ready');
     const footerButtons = document.querySelectorAll('.footer-box');
-    const create_btn = document.querySelector('#create');
-
-    if (create_btn) {
-        create_btn.addEventListener('click', () => {
-           window.location.href = '/add/family';
-        });
-    }
     const deleteModal = document.querySelector('#deleteModal');
     const cancelDeleteBtn = document.querySelector('#cancel-delete-btn');
     const confirmDeleteBtn = document.querySelector('#confirm-delete-btn');
@@ -63,6 +56,36 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
     });
+    
+    const taskButtons = document.querySelectorAll('.btn-completed-task');
+    
+    taskButtons.forEach(btn => {
+        btn.addEventListener('click', async() => {
+            const taskId = btn.getAttribute('data-task-id');
+            const status = btn.getAttribute('data-action');
+            
+            const url = `/api/task/update/status/${taskId}`;
+            
+            try {
+                const res = await fetch(url, {
+                    method: 'PATCH',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({'status': status})
+                });
+                const reslt = await res.json();
+                
+                if (!res.ok) {
+                    showError(`Произошла ошибка ${reslt.detail}`);
+                    setTimeout(() => location.reload(), 2000);
+                    return;
+                } else {
+                    location.reload();
+                }
+                
+            } catch(error) {
+                showError('Произошла ошибка с сервером. Попробуйте позже')
+            }
+        });
     
     const updateModal = document.querySelector('#update-modal');
     const openUpdateBtns = document.querySelectorAll('.btn-update-task');
@@ -170,4 +193,5 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
     });
+});
 });

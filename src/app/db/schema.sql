@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS tasks(
     title VARCHAR(100) NOT NULL,
     description VARCHAR(300),
     reward INTEGER NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'new' CHECK (status IN('new', 'pending', 'waiting_completed', 'completed', 'cancelled')),
     assigned_to INTEGER REFERENCES users(id) ON DELETE CASCADE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

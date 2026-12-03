@@ -57,9 +57,15 @@
                   <h1 class='card-name'>{{ task.title }}</h1>
                   <p class='task-reward'>{{ task.reward }} ₽</p>
               </div>
-              <button class='btn-card open-modal-btn' id="{{ task.id }}">
+              {% if task.status == 'pending' %}
+              <button class='btn-card open-modal-btn' style="background: var(--text-muted);" data-modal-id="{{ task.id }}">
                   Подробнее
               </button>
+              {% else %}
+              <button class='btn-card open-modal-btn' data-modal-id="{{ task.id }}">
+                  Подробнее
+              </button>
+              {% endif %}
           </div>
         {% endfor %}
       </div>
@@ -73,7 +79,47 @@
       {% endif %}
       
     
-    {% include 'modals/modals.html' %}
+    {% if tasks %}
+{% for task in tasks %}
+    <div class='modal-overlay' id="modal-{{ task.id }}">
+        <div class='modal'>
+    
+            <div class="modal-header">
+                <h1 class='name-modal'>{{ task.title }}</h1>
+                <button class="modal-close" type="button">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                </button>
+            </div>
+                <p class='desc-modal'>{{ task.description }}</p>
+                <div class='btns-card'>
+                    {% if task.status == 'waiting_completed' %}
+                        {% if task.assigned_to == user_data.id %}
+                    <button class="btn-update-task" type="button" data-task-id="{{ task.id }}" data-action="pending">
+                        Убрать с проверки
+                    </button>
+                    {% endif %}
+                    {% elif task.status == 'pending' %}
+                        {% if task.assigned_to == user_data.id %}
+                    <button class="btn-update-task" type="button" data-task-id="{{ task.id }}" data-action="waiting_completed">
+                        Сдать на проверку
+                    </button>
+                    <button class="btn-delete-task" type="button" data-task-id="{{ task.id }}" data-action="new">Освободить задачу</button>
+                    {% else %}
+                    <button type="button" class="btn-card-muted">Задача уже занята: {{ task.assigned_name }}</button>
+                    {% endif %}
+                {% else %}
+                    <button class='btn-update-status' data-task-id="{{ task.id }}" data-action="pending">Взять задачу</button>
+                {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% endif %}
+    
+    {% include "modals/modals.html" %}
     
     {% include 'footer/footer.html' %}
       <script src="/static/styles/modals/static/js/modals.js"></script>

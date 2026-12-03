@@ -12,81 +12,90 @@
     </head>
     <body>
     {% include 'header/header.html' %}
-    {% if user_data %}
-    <div class="cards">
-        <div class="card">
-            {% for data in user_data %}
-            
-            <h1 class="card-username">{{ data.name }}</h1>
-            <div class="setting">
-            
-            {% if data.role == 'parent' %}
-            {% if family_data %}
-                {% for fam_data in family_data %}
-                <p class="info">Родитель</p>
-                <p class="info">Бюджет семьи: {{ fam_data.budget }}</p>
-                <p class="info">Логин аккаунта: {{ data.login }}</p>
-                {% endfor %}
-            {% endif %}
-            {% endif %}
-            
-            {% if data.role == 'child' %}
-            <p class="info">Ребенок</p>
-            <p class="info">Баланс: {{ data.balance }}</p>
-            <p class="info">Логин аккаунта: {{ data.login }}</p>
-            {% endif %}
-            </div>
-            
-            <p class="card-name">Ссылки</p>
-            <div class="links">
-            <div class='link-svg'>
-                <img class='icon' src='/pictures/github.svg'>
-                <a class="link" href="https://github.com/daniilbik2013/family-portal">Github</a>
-            </div>
-            <div class='link-svg'>
-                <img class='icon' src='/pictures/telegram.png'>
-                <a class="link" href="https://t.me/duovss">Telegram</a>
-            </div>
-            <div class='link-svg'>
-                <img class='icon' src='/pictures/max.png'>
-                <a class="link" href="https://max.com" style='border: none;'>MAX<a>
-            </div>
-        </div>
-            <p class="card-name">Семья</p>
-            <div class="links">
-                <a class="link" href="/detail/family">Все участники семьи</a>
-                <a class="link" href="/family/budget" style='border: none;'>Бюджет семьи</a>
-            </div>
-            <p class="card-name">Настройки</p>
-                <div class="links">
-                    <a class="link" href="/help">Помощь</a>
-                    <a class="link" href="/user-agreement" style='border: none;'>Политика конфицедиальности</a>
+      <div class="card">
+          <div class="texts">
+              <h1 class="name">
+                  {{ user_data.name }}
+              </h1>
+              {% if user_data.role == "child" %}
+              <p class="badge">
+                  Ребенок
+              </p>
+              {% elif user_data.role == "parent" %}
+              <p class="badge parent">
+                  Родитель
+              </p>
+              {% else %}
+              <p class="badge">
+                  Пусто
+              </p>
+              {% endif %}
+          </div>
+      </div>
 
-                </div>
-     </div>
-     <div class='buttons'>
-            <button class="btn-delete" id='delete-account' style='background: none; border: 2px solid #ff4949; color:  #ff4949;'>Удалить аккаунт </button>
-     </div>
+      <div class="card" style="margin-top: 15px;">
+          <h1 class="name-card">
+              Аккаунт
+          </h1>
+          <div class="links">
+              {% if user_data.role == "child" %}
+                  {% if user_data.family_id %}
+                      <a class="link" href='/user/balance'>Мой баланс</a>
+                      <a class="link" href='/hot/tasks'>Горячие задачи</a>
+                  {% else %}
+                      <a class="link" href="/search/family">Вступить в семью</a>
+                  {% endif %}
 
-     <div class='modal-overlay' id="modal">
-        <div class='modal'>
-            <div class="modal-header">
-                <h1 class='name-modal' style='text-align: center;' id='modal-name'>Удаление аккаунта. Данное действие влечет за собой удаление всех данных включая семью, задачи, бюджет, баланс</h1>
-                <button class="modal-close" id='modal-close'>
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="18" y1="6" x2="6" y2="18"></line>
-                        <line x1="6" y1="6" x2="18" y2="18"></line>
-                    </svg>
-                </button>
-            
-            <div class='btns-card'>
-                <button class='btn-card' id='confirm-delete'>Подтвердить</button>
-            </div>
-        </div>
-    </div>
+              {% elif user_data.role == "parent" %}
+                  {% if user_data.family_id %}
+                      <a class="link" href="/family/budget">Бюджет семьи</a>
+                      <a class="link" href="/detail/family">Участники семьи</a>
+                  {% else %}
+                      <a class="link" href="/add/family">Создать семью</a>
+                  {% endif %}
+              {% endif %}
+          </div>
+      </div>
+
+      <div class="card" style="margin-top: 15px;">
+          <h1 class="name-card">
+              Ссылки
+          </h1>
+          <div class="links">
+              <a class="link" href='https://github.com'>Github</a>
+              <a class="link" href='https://t.me/duovss'>Telegram</a>
+              <a class="link" href="https://vk.com">Вконтакте</a>
+          </div>
+      </div>
+
+      <div class="card" style="margin-top: 15px;">
+          <h1 class="name-card">
+              Соглашения
+          </h1>
+          <div class="links">
+              <a class="link" href='/conf'>
+                  Политика конфиденциальности
+              </a>
+              <a class="link" href='/user/agreement'>
+                  Пользовательское соглашение
+              </a>
+          </div>
+      </div>
+
+      <div class="btns">
+          {% if user_data.family_id %}
+          <button class="btn-delete" id="leave-for-family">
+              Выйти из семьи
+          </button>
+          {% endif %}
+          <button class="btn-delete-task" id="leave-for-account">
+              Выйти из аккаунта
+          </button>
+      </div>
     
+     {% include "modals/modals.html" %}
      {% include 'footer/footer.html' %}
-         <script src="/static/styles/modals/static/js/modals.js"></script>
-        <script src="/static/profile/js/profile.js"></script>
+     <script src="/static/styles/modals/static/js/modals.js"></script>
+     <script src="/static/profile/js/profile.js"></script>
     </body>
 </html>

@@ -1,30 +1,18 @@
 from fastapi import FastAPI, HTTPException, Request, Depends
+from fastapi.staticfiles import StaticFiles
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
-from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, FileResponse
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, ValidationError, Field
 from contextlib import asynccontextmanager
-from .db.database import TaskRepository, UserRepository, FamilyRepository, NotEnoughMoneyError
-import logging
-from dotenv import load_dotenv
+from src.app.db.database import TaskRepository, UserRepository, FamilyRepository, NotEnoughMoneyError
 import secrets
 import uvicorn
 import asyncpg
-import os
-from pwdlib import PasswordHash
-
-
-password_hash = PasswordHash.recommended()
-
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
-logger = logging.getLogger(__name__)
 
 load_dotenv()
-
-#======= CREATE POOL CONNECTION =======#
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -41,25 +29,6 @@ async def lifespan(app: FastAPI):
     yield
     await db_pool.close()
 
-#======= PYDANTIC MODELS =======#
-
-class RegisterUser(BaseModel):
-    name: str
-    username: str
-    password: str
-    role: str
-class RegisterFamily(BaseModel):
-    name: str
-class CreateTask(BaseModel):
-    title: str
-    description: str
-    reward: int
-
-class ItemGet(BaseModel):
-    budget: int
-
-#======== SETTING APP =======#
-
 limiter = Limiter(key_func=get_remote_address)
 app = FastAPI(lifespan=lifespan)
 app.state.limiter = limiter
@@ -68,32 +37,6 @@ templates = Jinja2Templates(directory='src/app/templates')
 app.mount("/static", StaticFiles(directory="src/app/static"), name="static")
 app.mount("/pictures", StaticFiles(directory="src/app/pictures"), name="pictures")
 favicon_path = os.path.join('src/app/favicon', 'favicon.ico')
-
-def get_task_repo(request: Request) -> TaskRepository:
-    return request.app.state.task_repo
-
-def get_user_repo(request: Request) -> UserRepository:
-    return request.app.state.user_repo
-
-def get_family_repo(request: Request) -> FamilyRepository:
-    return request.app.state.family_repo
-
-
-# ======= VALIDATION FUNCTION =======$
-
-async def validation_authorization(request: Request):
-    if not request.cookies.get('user_id'):
-        raise HTTPException(401, 'Вы не авторизованы')
-
-async def validation_role(request: Request, user_repo: UserRepository = Depends(get_user_repo)):
-    await validation_authorization(request)
-    data_user = await user_repo.get_user(int(request.cookies.get('user_id')))
-    if not data_user:
-        raise HTTPException(404, 'Не удалось получить данные о пользователе, пользователях')
-    elif data_user.family_id == None:
-        raise HTTPException(400, 'У вас нет семьи, создайте ее или присоединитесь к уже')
-    elif data_user.role != 'parent':
-        raise HTTPException(400, 'Это действие может совершать только родитель')
 
 #======= GET FAVICON.ICO =======#
 
@@ -182,7 +125,7 @@ async def ui_child(request: Request, user_repo: UserRepository = Depends(get_use
     if user_data.family_id:
         family_data = await family_repo.get_family(int(user_data.family_id))
         creator = await family_repo.get_creator(family_data["id"])
-        tasks = await task_repo.get_all_tasks(int(user_data.family_id))
+        tasks = await task_repo.get_all_tasks(user_data.family_id)
     if user_data.role != 'child':
         raise HTTPException(400, 'Данная страница только для детей')
     return templates.TemplateResponse(
@@ -206,11 +149,10 @@ async def get_profile(request: Request, user_repo: UserRepository = Depends(get_
     user_data = await user_repo.get_user(int(user_id))
     if user_data:
         family_data = await family_repo.get_family(user_data.family_id)
-        if family_data:
-            return templates.TemplateResponse(
-                'profile.html',
-                context={'request': request, 'user_data': user_data, 'family_data': family_data}
-            )
+    return templates.TemplateResponse(
+        'profile.html',
+        context={'request': request, 'user_data': user_data, 'family_data': family_data}
+    )
 
 @app.get('/user/balance', response_class=HTMLResponse)
 @limiter.limit('30/minute')
@@ -228,6 +170,14 @@ async def user_balance(request: Request, user_repo: UserRepository = Depends(get
     )
 
 #======= API ACCOUNT =======#
+
+@app.post("/logout")
+@limiter.limit("5/minute")
+async def logout(request: Request):
+    await validation_authorization(request)
+    response = RedirectResponse(url="/", status_code=303)
+    response.delete_cookie(key="user_id")
+    return response
 
 @app.delete('/delete/account')
 @limiter.limit('3/minute')
@@ -309,16 +259,17 @@ async def api_add_family(data: RegisterFamily, request: Request, user_repo: User
     return {'status': 'ok', 'invite_code': invite_code}
 
 
-@app.delete('/delete/user/family/{user_id}')
-@limiter.limit('10/minute')
-async def api_delete_user_from_family(request: Request, user_id: int, user_repo: UserRepository = Depends(get_user_repo)):
-    await validation_role(request, user_repo)
-    user_to_kick = await user_repo.get_user(user_id)
+@app.patch('/leave/family')
+@limiter.limit('5/minute')
+async def api_delete_user_from_family(request: Request, user_repo: UserRepository = Depends(get_user_repo)):
+    await validation_authorization(request)
+    user_id = request.cookies.get('user_id')
+    user_to_kick = await user_repo.get_user(int(user_id))
     if user_to_kick.role == 'parent':
-        raise HTTPException(400, 'Нельзя удалить родителя')
-    success = await user_repo.delete_user_family(user_id)
+        raise HTTPException(400, 'Родитель не может выйти из семьи')
+    success = await user_repo.delete_user_family(int(user_id))
     if not success:
-        raise HTTPException(400, 'Не получилось удалить пользователя')
+        raise HTTPException(400, 'Не получилось удалить пользователя из семьи')
         logger.error('Не удалось удалить пользователя из семьи')
     return {'status': 'ok'}
 
@@ -427,6 +378,24 @@ async def add_task(request: Request, user_repo: UserRepository = Depends(get_use
         context={'request': request}
     )
 
+@app.get('/hot/tasks', response_class=HTMLResponse)
+@limiter.limit('30/minute')
+async def hot_tasks(request: Request, user_repo: UserRepository = Depends(get_user_repo), task_repo: TaskRepository = Depends(get_task_repo)):
+    await validation_authorization(request)
+    user_id = request.cookies.get("user_id")
+    user_data = await user_repo.get_user(int(user_id))
+    if user_data is None or user_data is False:
+        raise HTTPException(500, "Не удалось получить данные о пользователе.")
+    hot_tasks = await task_repo.get_hot_tasks(int(user_id))
+    if hot_tasks is None:
+        raise HTTPException(400, "У вас нет активных задач")
+    elif hot_tasks is False:
+        raise HTTPException(504, "Соединение с сервером оборвалось. Попробуйте позже")
+    return templates.TemplateResponse(
+        "hot_task.html",
+        context={"request": request, "hot_tasks": hot_tasks}
+    )
+
 #======= TASKS API ROUTERS =======#
 
 @app.post('/api/add/task')
@@ -469,6 +438,67 @@ async def api_task_update(data: CreateTask, task_id: int, request: Request, user
     
     return {'status': 'ok'}
 
+async def handle_task_completion(task_id: int, task_repo: TaskRepository, user_repo: UserRepository):
+    task_data = await task_repo.get_task(task_id)
+    if not task_data:
+        raise HTTPException(404, "Задача не найдена")
+    
+    if not task_data.assigned_to:
+        raise HTTPException(500, "Не удалось узнать пользователя, занявшего задачу")
+    
+    family_id = task_data.family_id
+    if not family_id:
+        raise HTTPException(500, "Не нашлась семья с такой задачей")
+        
+    success = await user_repo.get_reward(task_id, task_data.assigned_to, task_data.reward, family_id)
+    if success in (None, False):
+        raise HTTPException(500, "Не получилось выдать награду пользователю")
+
+async def handle_task_cancelled(task_id: int, task_repo: TaskRepository, family_repo: FamilyRepository):
+    task_data = await task_repo.get_task(task_id)
+    if task in (None, False):
+        raise HTTPException(404, "Задача не найдена")
+    elif not task_data.family_id:
+        raise HTTPException(500, "Не нашлась семья с такой задачей")
+    elif not task_data.reward:
+        raise HTTPException(500, "Не нашлась награда за данную задачу")
+    success = await family_repo.update_budget(task_data.reward, task_data.family_id)
+    if success in (None, False):
+        raise HTTPException(500, "Не удалось отменить задачу. Попробуйте позже")
+
+@app.patch('/api/task/update/status/{taskId}')
+@limiter.limit('10/minute')
+async def api_update_status_task(request: Request, taskId: int, task_repo: TaskRepository = Depends(get_task_repo), user_repo: UserRepository = Depends(get_user_repo)):
+    
+    await validation_authorization(request)
+    user_id = request.cookies.get("user_id")
+    data = await request.json()
+    new_status = data.get('status')
+    
+    if new_status == 'completed':
+        await handle_task_completion(int(taskId), task_repo, user_repo)
+    elif new_status == "new":
+        await handle_task_cancelled(int(taskId) task_repo, family_repo)
+    
+    success_update_status = await task_repo.update_status(int(taskId), new_status)
+    user_data = await user_repo.get_user(int(user_id))
+    
+    if success_update_status is None:
+        raise HTTPException(500, 'Не получилось изменить статус у данной задачи')
+    elif user_data is None:
+        raise HTTPException(500, 'Не получилось узнать данные пользователя')
+    elif success_update_status is False or user_data is False:
+        raise HTTPException(504, 'Оборвалось соединение с базой данных. Попробуйте позже')
+    
+    success_task_assigned = await task_repo.update_assigned(
+        task_id=taskId,
+        user_id=user_data.id
+    )
+    if success_task_assigned is None:
+        raise HTTPException(500, "Не удалось занять задачу")
+    elif success_task_assigned is False:
+        raise HTTPException(500, "Оборвалось соединение с базой данных. Попробуйте позже")
+    return {'status': 'ok'}
 
 @app.delete('/api/delete/task/{task_id}')
 @limiter.limit('10/minute')
@@ -483,4 +513,4 @@ async def api_delete_task(task_id: int, request: Request, user_repo: UserReposit
     return {'status': 'ok'}
 
 if __name__ == '__main__':
-    uvicorn.run(app, host='0.0.0.0', port=5000)
+    uvicorn.run(app, host='127.0.0.1', port=8000)
