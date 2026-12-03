@@ -1,4 +1,5 @@
 from fastapi import APIRouter, HTTPException, Request, Depends
+from fastapi.responses import JSONResponse, RedirectResponse
 from slowapi import Limiter
 from slowapi import get_remote_address
 from src.app.db import UserRepository, FamilyRepository
@@ -26,23 +27,10 @@ async def api(request: Request, data: RegisterUser, user_repo: UserRepository = 
     )
     return response
 
-@app.post("/logout")
+@app.post("/api/logout")
 @limiter.limit("5/minute")
 async def logout(request: Request):
     await validation_authorization(request)
     response = RedirectResponse(url="/", status_code=303)
     response.delete_cookie(key="user_id")
     return response
-
-@app.delete('/delete/account')
-@limiter.limit('3/minute')
-async def delete_account(request: Request, user_repo: UserRepository = Depends(get_user_repo)):
-
-    await validation_authorization(request)
-    user_id = request.cookies.get('user_id')
-
-    success_delete_account = await user_repo.delete_user(int(user_id))
-    if success_delete_account is None:
-        raise HTTPException(400, 'Произошли технические неполадки. Попробуйте позже')
-        logger.error('Не удалось удалить пользователя из базы, пользователь # ', user_id)
-    return {'status': 'ok'}
