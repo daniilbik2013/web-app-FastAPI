@@ -6,6 +6,7 @@ from src.app.limiter import limiter
 from src.app.schemas.auth import RegisterUser
 from src.app.schemas.task import CreateTask
 from src.app.dependencies import validation_authorization, validation_role
+from src.app.config import logger
 
 app = APIRouter()
 
