@@ -4,7 +4,7 @@ from slowapi.util import get_remote_address
 from src.app.db import TaskRepository, UserRepository, FamilyRepository
 from src.app.limiter import limiter
 
-app = APIRoutes()
+app = APIRouter()
 
 @app.get('/', response_class=HTMLResponse)
 @limiter.limit('60/minute')
