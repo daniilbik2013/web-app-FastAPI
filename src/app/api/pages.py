@@ -154,3 +154,41 @@ async def hot_tasks(request: Request, user_repo: UserRepository = Depends(get_us
         "hot_task.html",
         context={"request": request, "hot_tasks": hot_tasks}
     )
+
+@app.get('/add/task', response_class=HTMLResponse)
+@limiter.limit('30/minute')
+async def add_task(request: Request, user_repo: UserRepository = Depends(get_user_repo)):
+    await validation_role(request, user_repo)
+    user_data = await user_repo.get_user(int(request.cookies.get('user_id')))
+    return templates.TemplateResponse(
+        'add_task.html',
+        context={'request': request}
+    )
+
+@app.get('/add/task', response_class=HTMLResponse)
+@limiter.limit('30/minute')
+async def add_task(request: Request, user_repo: UserRepository = Depends(get_user_repo)):
+    await validation_role(request, user_repo)
+    user_data = await user_repo.get_user(int(request.cookies.get('user_id')))
+    return templates.TemplateResponse(
+        'add_task.html',
+        context={'request': request}
+    )
+
+@app.get('/hot/tasks', response_class=HTMLResponse)
+@limiter.limit('30/minute')
+async def hot_tasks(request: Request, user_repo: UserRepository = Depends(get_user_repo), task_repo: TaskRepository = Depends(get_task_repo)):
+    await validation_authorization(request)
+    user_id = request.cookies.get("user_id")
+    user_data = await user_repo.get_user(int(user_id))
+    if user_data is None or user_data is False:
+        raise HTTPException(500, "Не удалось получить данные о пользователе.")
+    hot_tasks = await task_repo.get_hot_tasks(int(user_id))
+    if hot_tasks is None:
+        raise HTTPException(400, "У вас нет активных задач")
+    elif hot_tasks is False:
+        raise HTTPException(504, "Соединение с сервером оборвалось. Попробуйте позже")
+    return templates.TemplateResponse(
+        "hot_task.html",
+        context={"request": request, "hot_tasks": hot_tasks}
+    )
