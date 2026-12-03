@@ -1,14 +1,10 @@
-from fastapi import FastAPI, HTTPException, Request, Depends
+from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from slowapi import Limiter, _rate_limit_exceeded_handler
-from slowapi.util import get_remote_address
-from slowapi.errors import RateLimitExceeded
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, FileResponse
 from fastapi.templating import Jinja2Templates
-from pydantic import BaseModel, ValidationError, Field
 from contextlib import asynccontextmanager
 from src.app.db.database import TaskRepository, UserRepository, FamilyRepository, NotEnoughMoneyError
-import secrets
 import uvicorn
 import asyncpg
 
@@ -29,7 +25,6 @@ async def lifespan(app: FastAPI):
     yield
     await db_pool.close()
 
-limiter = Limiter(key_func=get_remote_address)
 app = FastAPI(lifespan=lifespan)
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
