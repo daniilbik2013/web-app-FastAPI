@@ -1,0 +1,124 @@
+from fastapi import APIRouter, HTTPException, Request, Depends
+from slowapi import Limiter
+from slowapi import get_remote_address
+from src.app.db import UserRepository,TaskRepository
+from src.app.limiter import limiter
+from src.app.schemas.auth import RegisterUser
+from src.app.schemas.task import CreateTask
+from src.app.dependencies import validation_authorization, validation_role
+
+app = APIRouter()
+
+@app.post('/api/add/task')
+@limiter.limit('10/minute')
+async def api_add_task(data: CreateTask, request: Request, user_repo: UserRepository = Depends(get_user_repo), task_repo: TaskRepository = Depends(get_task_repo)):
+    user_id = request.cookies.get('user_id')
+    await validation_role(request, user_repo)
+    user_data = await user_repo.get_user(int(user_id))
+    task_id = await task_repo.add_task(
+        title=data.title,
+        description=data.description,
+        reward=data.reward,
+        family_id=int(user_data.family_id)
+    )
+    
+    if not task_id:
+        raise HTTPException(500, 'Ошибка создания задачи')
+        logger.error('Произошла ошибка создания задачи id ', task_id)
+    
+    if task_id is NotEnoughMoneyError:
+        raise HTTPException(400, 'У вас нет столько денег для создания данной задачи')
+    
+    return {'status': 'ok', 'task_id': task_id}
+
+
+@app.patch('/api/update/task/{task_id}')
+@limiter.limit('10/minute')
+async def api_task_update(data: CreateTask, task_id: int, request: Request, user_repo: UserRepository = Depends(get_user_repo), task_repo: TaskRepository = Depends(get_task_repo)):
+    user_data = await user_repo.get_user(int(request.cookies.get('user_id')))
+    await validation_role(request, user_repo)
+    task_id_new = await task_repo.update_task(
+        title=data.title,
+        description=data.description,
+        reward=data.reward,
+        task_id=task_id
+    )
+    if not task_id_new:
+        raise HTTPException(400, 'Не удалось изменить задание')
+        logger.error('Ошибка редактирования задачи, пользователь ', user_data.id)
+    
+    return {'status': 'ok'}
+
+async def handle_task_completion(task_id: int, task_repo: TaskRepository, user_repo: UserRepository):
+    task_data = await task_repo.get_task(task_id)
+    if not task_data:
+        raise HTTPException(404, "Задача не найдена")
+    
+    if not task_data.assigned_to:
+        raise HTTPException(500, "Не удалось узнать пользователя, занявшего задачу")
+    
+    family_id = task_data.family_id
+    if not family_id:
+        raise HTTPException(500, "Не нашлась семья с такой задачей")
+        
+    success = await user_repo.get_reward(task_id, task_data.assigned_to, task_data.reward, family_id)
+    if success in (None, False):
+        raise HTTPException(500, "Не получилось выдать награду пользователю")
+
+async def handle_task_cancelled(task_id: int, task_repo: TaskRepository, family_repo: FamilyRepository):
+    task_data = await task_repo.get_task(task_id)
+    if task in (None, False):
+        raise HTTPException(404, "Задача не найдена")
+    elif not task_data.family_id:
+        raise HTTPException(500, "Не нашлась семья с такой задачей")
+    elif not task_data.reward:
+        raise HTTPException(500, "Не нашлась награда за данную задачу")
+    success = await family_repo.update_budget(task_data.reward, task_data.family_id)
+    if success in (None, False):
+        raise HTTPException(500, "Не удалось отменить задачу. Попробуйте позже")
+
+@app.patch('/api/task/update/status/{taskId}')
+@limiter.limit('10/minute')
+async def api_update_status_task(request: Request, taskId: int, task_repo: TaskRepository = Depends(get_task_repo), user_repo: UserRepository = Depends(get_user_repo)):
+    
+    await validation_authorization(request)
+    user_id = request.cookies.get("user_id")
+    data = await request.json()
+    new_status = data.get('status')
+    
+    if new_status == 'completed':
+        await handle_task_completion(int(taskId), task_repo, user_repo)
+    elif new_status == "new":
+        await handle_task_cancelled(int(taskId) task_repo, family_repo)
+    
+    success_update_status = await task_repo.update_status(int(taskId), new_status)
+    user_data = await user_repo.get_user(int(user_id))
+    
+    if success_update_status is None:
+        raise HTTPException(500, 'Не получилось изменить статус у данной задачи')
+    elif user_data is None:
+        raise HTTPException(500, 'Не получилось узнать данные пользователя')
+    elif success_update_status is False or user_data is False:
+        raise HTTPException(504, 'Оборвалось соединение с базой данных. Попробуйте позже')
+    
+    success_task_assigned = await task_repo.update_assigned(
+        task_id=taskId,
+        user_id=user_data.id
+    )
+    if success_task_assigned is None:
+        raise HTTPException(500, "Не удалось занять задачу")
+    elif success_task_assigned is False:
+        raise HTTPException(500, "Оборвалось соединение с базой данных. Попробуйте позже")
+    return {'status': 'ok'}
+
+@app.delete('/api/delete/task/{task_id}')
+@limiter.limit('10/minute')
+async def api_delete_task(task_id: int, request: Request, user_repo: UserRepository = Depends(get_user_repo), task_repo: TaskRepository = Depends(get_task_repo)):
+    await validation_role(request, user_repo)
+    result = await task_repo.delete_task(int(task_id))
+    if not result:
+        raise HTTPException(400, 'Не удалось удалить задание')
+        logger.error('Не удалось удалить задачу id ', task_id)
+    
+    logger.info('Удачное удаление задачи id ', task_id)
+    return {'status': 'ok'}
