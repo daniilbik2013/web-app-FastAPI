@@ -4,6 +4,7 @@ from slowapi import get_remote_address
 from src.app.db import UserRepository, FamilyRepository
 from src.app.limiter import limiter
 from src.app.schemas.auth import RegisterUser
+from src.app.dependencies import validation_authorization
 
 app = APIRouter()
 
