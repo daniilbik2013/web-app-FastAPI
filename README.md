@@ -12,5 +12,4 @@
   <img src="https://img.shields.io/badge/pytest-orange?style=for-the-badge&logo=pytest&logoColor=white" alt="Pytest">
   <img src="https://img.shields.io/badge/CSS3-blue?style=for-the-badge&logo=css&logoColor=white" alt="CSS3">
   <img src="https://img.shields.io/badge/JavaScript-yellow?style=for-the-badge&logo=javascript&logoColor=white" alt="Vanila JS">
-  <img src="https://img.shields.io/badge/html5+-blue?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5">
 </p>
