@@ -1,4 +1,4 @@
-<h1 align="center">FastAPI + PostgreSQL</h1>
+<h1 align="center">Python + FastAPI</h1>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.13+-blue?style=for-the-badge&logo=python&logoColor=white" alt="Python">
@@ -8,4 +8,7 @@
   <img src="https://img.shields.io/badge/Pydantic_V1+-blue?style=for-the-badge&logo=pydantic&logoColor=white" alt="PydanticV1">
   <img src="https://img.shields.io/badge/Redis.asyncio+-blue?style=for-the-badge&logo=redis&logoColor=white" alt="Redis.asyncio">
   <img src="https://img.shields.io/badge/Docker+-blue?style=for-the-badge&logo=docker&logoColor=white" alt="Docker">
+  <img src="https://img.shields.io/badge/CSS3+-blue?style=for-the-badge&logo=css&logoColor=white" alt="CSS3">
+  <img src="https://img.shields.io/badge/JavaScript+-blue?style=for-the-badge&logo=js&logoColor=white" alt="Vanila JS">
+  <img src="https://img.shields.io/badge/html5+-blue?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5">
 </p>
