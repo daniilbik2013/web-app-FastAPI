@@ -5,6 +5,8 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, File
 from fastapi.templating import Jinja2Templates
 from contextlib import asynccontextmanager
 from .db import TaskRepository, UserRepository, FamilyRepository, NotEnoughMoneyError
+from dotenv import load_dotenv
+import os
 import uvicorn
 import asyncpg
 
