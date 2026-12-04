@@ -9,6 +9,7 @@ from dotenv import load_dotenv
 import os
 import uvicorn
 import asyncpg
+from src.app.limiter import limiter
 
 load_dotenv()
 
