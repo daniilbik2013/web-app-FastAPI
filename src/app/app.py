@@ -4,7 +4,7 @@ from slowapi import Limiter, _rate_limit_exceeded_handler
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, FileResponse
 from fastapi.templating import Jinja2Templates
 from contextlib import asynccontextmanager
-from src.app.db.repositories import TaskRepository, UserRepository, FamilyRepository, NotEnoughMoneyError
+from .db import TaskRepository, UserRepository, FamilyRepository, NotEnoughMoneyError
 import uvicorn
 import asyncpg
 
