@@ -6,7 +6,7 @@ from src.app.db import UserRepository, FamilyRepository
 from src.app.limiter import limiter
 from src.app.schemas.auth import RegisterUser
 from src.app.dependencies import validation_authorization
-from src.app.config import logger
+from src.app.config import logger, password_hash
 
 app = APIRouter()
 
