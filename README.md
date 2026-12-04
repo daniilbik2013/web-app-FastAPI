@@ -6,4 +6,6 @@
   <img src="https://img.shields.io/badge/PostgreSQL-16.0+-blue?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL">
   <img src="https://img.shields.io/badge/Asyncpg-0.29.0+-blue?style=for-the-badge&logo=python&logoColor=white" alt="Asyncpg">
   <img src="https://img.shields.io/badge/Pydantic_V1+-blue?style=for-the-badge&logo=pydantic&logoColor=white" alt="PydanticV1">
+  <img src="https://img.shields.io/badge/Redis.asyncio+-blue?style=for-the-badge&logo=redis&logoColor=white" alt="Redis.asyncio">
+  <img src="https://img.shields.io/badge/Docker+-blue?style=for-the-badge&logo=docker&logoColor=white" alt="Docker">
 </p>
