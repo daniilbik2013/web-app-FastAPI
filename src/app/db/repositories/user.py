@@ -92,10 +92,10 @@ class UserRepository:
                         return None
                     update_budget = await conn.execute("UPDATE families SET budget = budget - $1 WHERE id = $2", reward, family_id)
                     if update_budget == "UPDATE 0":
-                        return None
+                        raise None
                     delete = await conn.execute("DELETE FROM tasks WHERE id = $1", task_id)
                     if not delete:
-                        return None
+                        raise None
                     return True
         except (asyncpg.ConnectionDoesNotExistError, OSError) as e:
             logger.critical(f"Пропало соединение с базой: {e}")
